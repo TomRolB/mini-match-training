@@ -10,7 +10,7 @@ Mirá esto primero, en orden:
 
 | # | Contenido | Link |
 |---|---|---|
-| 1 | Vite — por qué existe, HMR, env vars | [Vite explained](https://www.youtube.com/watch?v=B_H1DxOI6Xs) |
+| 1 | Vite — por qué existe, HMR, env vars | [Vite in 100s](https://www.youtube.com/watch?v=KCrXgy8qtjM) |
 | 2 | NestJS — módulos, controllers, services, DI, DTOs + ValidationPipe | [NestJS crash course](https://www.youtube.com/watch?v=2gtiffE3__U) |
 | 3 | Nest + Prisma — cómo conectarlos | [Using Prisma ORM with NestJS](https://www.prisma.io/docs/guides/frameworks/nestjs) |
 
