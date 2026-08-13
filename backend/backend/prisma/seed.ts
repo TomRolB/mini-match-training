@@ -1,6 +1,8 @@
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient } from '../generated/prisma/client.js';
+import { PrismaPg } from '@prisma/adapter-pg';
 
-const prisma = new PrismaClient();
+const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
+const prisma = new PrismaClient({ adapter });
 
 const movies = [
   { title: 'Blade Runner 2049', year: 2017, genre: 'Sci-Fi / Noir', synopsis: 'A young blade runner uncovers a buried secret that could plunge what\'s left of society into chaos, leading him to hunt down a former blade runner missing for thirty years.', posterUrl: 'https://m.media-amazon.com/images/M/MV5BMjM3NjcxNDM4Ml5BMl5BanBnXkFtZTgwMjI4NDIzMzI@._V1_FMjpg_UY2048_.jpg' },

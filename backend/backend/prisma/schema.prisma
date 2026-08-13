@@ -13,5 +13,11 @@ datasource db {
 }
 
 model Movie {
-  id  Int @id @default(autoincrement())
+  id        Int    @id @default(autoincrement())
+  title     String
+  year      Int
+  genre     String
+  synopsis  String
+  posterUrl String
+  likes     Int    @default(0)
 }
