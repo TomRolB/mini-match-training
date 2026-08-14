@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
-import { Heart, X, RotateCcw, Sparkles } from 'lucide-react'
+import { Heart, X, RotateCcw, Sparkles, Calendar, Film } from 'lucide-react'
 import type { Movie } from './useMovies'
 
 interface SwipeViewProps {
@@ -35,7 +35,7 @@ export function SwipeView({ movies, onLike }: SwipeViewProps) {
     if (!isDragging) return
     setIsDragging(false)
 
-    const threshold = 100
+    const threshold = 90
     if (dragOffset.x > threshold) {
       triggerSwipe('right')
     } else if (dragOffset.x < -threshold) {
@@ -55,31 +55,42 @@ export function SwipeView({ movies, onLike }: SwipeViewProps) {
       setExitDirection(null)
       setDragOffset({ x: 0, y: 0 })
       setCurrentIndex(prev => prev + 1)
-    }, 250)
+    }, 280)
   }
 
-  // Handle global mouse up to catch dragging outside the card
+  // Global mouseup/touchend cleanup
   useEffect(() => {
-    const handleMouseUp = () => {
+    const handleGlobalEnd = () => {
       if (isDragging) handleTouchEnd()
     }
-    window.addEventListener('mouseup', handleMouseUp)
-    return () => window.removeEventListener('mouseup', handleMouseUp)
+    window.addEventListener('mouseup', handleGlobalEnd)
+    window.addEventListener('touchend', handleGlobalEnd)
+    return () => {
+      window.removeEventListener('mouseup', handleGlobalEnd)
+      window.removeEventListener('touchend', handleGlobalEnd)
+    }
   }, [isDragging, dragOffset])
 
   if (!currentMovie || currentIndex >= movies.length) {
     return (
-      <div className="flex flex-col items-center justify-center py-20 gap-4 text-center max-w-md mx-auto px-4">
-        <div className="w-16 h-16 rounded-full bg-rose-500/10 flex items-center justify-center text-rose-500">
-          <Sparkles className="w-8 h-8" />
+      <div className="flex flex-col items-center justify-center py-16 px-4 text-center max-w-md mx-auto">
+        <div className="relative mb-6">
+          <div className="w-20 h-20 rounded-3xl bg-gradient-to-tr from-rose-600 to-pink-500 flex items-center justify-center text-white shadow-2xl shadow-rose-600/30 animate-pulse">
+            <Sparkles className="w-10 h-10" />
+          </div>
+          <div className="absolute -inset-2 bg-rose-500/20 rounded-3xl blur-xl -z-10" />
         </div>
-        <h2 className="text-2xl font-bold">¡Viste todas las películas!</h2>
-        <p className="text-gray-400 text-sm">
-          No hay más películas disponibles por el momento en la lista.
+
+        <h2 className="font-display font-extrabold text-2xl sm:text-3xl text-zinc-100 mb-2">
+          ¡Terminaste la lista!
+        </h2>
+        <p className="text-zinc-400 text-sm mb-6 max-w-xs leading-relaxed">
+          Ya viste y votaste todas las películas disponibles en el catálogo.
         </p>
+
         <button
           onClick={() => setCurrentIndex(0)}
-          className="mt-2 flex items-center gap-2 px-5 py-2.5 rounded-xl bg-rose-600 text-white font-medium hover:bg-rose-500 active:scale-95 transition-all"
+          className="flex items-center gap-2 px-6 py-3 rounded-2xl bg-gradient-to-r from-rose-600 to-pink-600 text-white font-semibold text-sm hover:from-rose-500 hover:to-pink-500 active:scale-95 transition-all shadow-xl shadow-rose-600/30 cursor-pointer"
         >
           <RotateCcw className="w-4 h-4" />
           <span>Volver a empezar</span>
@@ -88,31 +99,40 @@ export function SwipeView({ movies, onLike }: SwipeViewProps) {
     )
   }
 
-  const rotation = (dragOffset.x / 15)
-  const isLiking = dragOffset.x > 30 || exitDirection === 'right'
-  const isPassing = dragOffset.x < -30 || exitDirection === 'left'
+  // Dynamic visual feedback math
+  const rotation = dragOffset.x / 14
+  const likeOpacity = Math.min(Math.max((dragOffset.x - 20) / 70, 0), 1)
+  const nopeOpacity = Math.min(Math.max((-dragOffset.x - 20) / 70, 0), 1)
 
   let transformStyle = ''
   if (exitDirection === 'right') {
-    transformStyle = 'translateX(150%) rotate(25deg)'
+    transformStyle = 'translateX(160%) rotate(30deg)'
   } else if (exitDirection === 'left') {
-    transformStyle = 'translateX(-150%) rotate(-25deg)'
+    transformStyle = 'translateX(-160%) rotate(-30deg)'
   } else if (isDragging) {
     transformStyle = `translate(${dragOffset.x}px, ${dragOffset.y}px) rotate(${rotation}deg)`
   }
 
   return (
-    <div className="flex flex-col items-center max-w-sm mx-auto px-4">
-      {/* Card Stack Container */}
-      <div className="relative w-full aspect-[2/3] max-h-[520px]">
-        {/* Next Card Background Preview */}
+    <div className="flex flex-col items-center w-full max-w-md mx-auto px-4 py-2 select-none overscroll-none">
+      {/* Progress pill */}
+      <div className="mb-3 px-3 py-1 rounded-full bg-zinc-900/90 border border-zinc-800 text-zinc-400 text-xs font-medium flex items-center gap-1.5 backdrop-blur-md">
+        <Film className="w-3.5 h-3.5 text-rose-500" />
+        <span>Película {currentIndex + 1} de {movies.length}</span>
+      </div>
+
+      {/* Card Stack Area */}
+      <div className="relative w-full h-[62vh] min-h-[440px] max-h-[560px] flex items-center justify-center">
+        
+        {/* Next Card in Stack (Background Preview) */}
         {nextMovie && (
-          <div className="absolute inset-0 rounded-3xl bg-gray-900 border border-gray-800 overflow-hidden shadow-lg scale-[0.94] translate-y-3 opacity-60 pointer-events-none transition-all">
+          <div className="absolute inset-0 rounded-3xl bg-zinc-900 border border-zinc-800 overflow-hidden shadow-xl scale-[0.93] translate-y-3 opacity-50 pointer-events-none transition-all duration-300">
             <img
               src={nextMovie.posterUrl}
               alt={nextMovie.title}
               className="w-full h-full object-cover"
             />
+            <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/40 to-transparent" />
           </div>
         )}
 
@@ -125,81 +145,95 @@ export function SwipeView({ movies, onLike }: SwipeViewProps) {
           onTouchEnd={handleTouchEnd}
           style={{
             transform: transformStyle,
-            transition: isDragging ? 'none' : 'transform 0.25s ease-out',
+            transition: isDragging ? 'none' : 'transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1)',
           }}
-          className="absolute inset-0 rounded-3xl bg-gray-900 border border-gray-800 overflow-hidden shadow-2xl cursor-grab active:cursor-grabbing select-none flex flex-col"
+          className="absolute inset-0 rounded-3xl bg-zinc-900 border border-zinc-700/80 overflow-hidden shadow-2xl shadow-black/80 cursor-grab active:cursor-grabbing flex flex-col will-change-transform"
         >
-          {/* Movie Poster */}
-          <div className="relative flex-1 bg-gray-950 overflow-hidden">
+          {/* Poster Image with Gradient Overlay */}
+          <div className="relative flex-1 bg-zinc-950 overflow-hidden">
             <img
               src={currentMovie.posterUrl}
               alt={currentMovie.title}
               className="w-full h-full object-cover pointer-events-none"
+              loading="eager"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-gray-950 via-transparent to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/30 to-black/30 pointer-events-none" />
 
-            {/* Genre Badge */}
-            <span className="absolute top-4 left-4 bg-black/60 text-white text-xs font-semibold px-3 py-1 rounded-full backdrop-blur-md border border-white/10">
-              {currentMovie.genre}
-            </span>
-
-            {/* Visual Feedback Badges during Swipe */}
-            {isLiking && (
-              <div className="absolute top-8 left-8 border-4 border-emerald-500 text-emerald-500 font-extrabold text-2xl px-4 py-1.5 rounded-xl uppercase tracking-wider transform -rotate-12 backdrop-blur-sm bg-black/30">
-                LIKE
-              </div>
-            )}
-            {isPassing && (
-              <div className="absolute top-8 right-8 border-4 border-rose-500 text-rose-500 font-extrabold text-2xl px-4 py-1.5 rounded-xl uppercase tracking-wider transform rotate-12 backdrop-blur-sm bg-black/30">
-                NOPE
-              </div>
-            )}
-
-            {/* Title & Year overlay */}
-            <div className="absolute bottom-3 left-4 right-4">
-              <div className="flex items-baseline justify-between gap-2">
-                <h2 className="text-2xl font-bold text-white leading-tight drop-shadow-md">{currentMovie.title}</h2>
-                <span className="text-gray-300 font-medium text-sm drop-shadow">{currentMovie.year}</span>
-              </div>
+            {/* Floating Top Badges */}
+            <div className="absolute top-4 inset-x-4 flex items-center justify-between pointer-events-none">
+              <span className="bg-black/60 backdrop-blur-md text-white text-xs font-semibold px-3 py-1 rounded-full border border-white/15 shadow-sm">
+                {currentMovie.genre}
+              </span>
+              <span className="flex items-center gap-1 bg-black/60 backdrop-blur-md text-zinc-200 text-xs font-semibold px-3 py-1 rounded-full border border-white/15 shadow-sm">
+                <Calendar className="w-3.5 h-3.5 text-zinc-400" />
+                {currentMovie.year}
+              </span>
             </div>
-          </div>
 
-          {/* Card Info */}
-          <div className="p-4 bg-gray-900 border-t border-gray-800/80 flex flex-col gap-2">
-            <p className="text-gray-300 text-xs leading-relaxed line-clamp-3">
-              {currentMovie.synopsis}
-            </p>
-            <div className="flex items-center justify-between pt-1">
-              <span className="text-xs text-rose-400 font-medium flex items-center gap-1">
-                <Heart className="w-3.5 h-3.5 fill-rose-400" />
-                {currentMovie.likes} {currentMovie.likes === 1 ? 'like' : 'likes'}
-              </span>
-              <span className="text-[11px] text-gray-500">
-                {currentIndex + 1} de {movies.length}
-              </span>
+            {/* Gesture feedback stamps */}
+            <div
+              style={{ opacity: exitDirection === 'right' ? 1 : likeOpacity }}
+              className="absolute top-12 left-6 border-4 border-emerald-500 bg-emerald-950/40 text-emerald-400 font-extrabold text-2xl sm:text-3xl px-4 py-1.5 rounded-2xl uppercase tracking-wider -rotate-12 backdrop-blur-md shadow-2xl pointer-events-none transition-opacity duration-100"
+            >
+              MATCH ❤️
+            </div>
+
+            <div
+              style={{ opacity: exitDirection === 'left' ? 1 : nopeOpacity }}
+              className="absolute top-12 right-6 border-4 border-rose-500 bg-rose-950/40 text-rose-400 font-extrabold text-2xl sm:text-3xl px-4 py-1.5 rounded-2xl uppercase tracking-wider rotate-12 backdrop-blur-md shadow-2xl pointer-events-none transition-opacity duration-100"
+            >
+              PASO ✖️
+            </div>
+
+            {/* Title & Synopsis inside the image overlay */}
+            <div className="absolute bottom-0 inset-x-0 p-5 bg-gradient-to-t from-zinc-950 via-zinc-950/95 to-transparent flex flex-col gap-2">
+              <div className="flex items-baseline justify-between gap-2">
+                <h2 className="font-display font-extrabold text-2xl sm:text-3xl text-white drop-shadow-md leading-tight">
+                  {currentMovie.title}
+                </h2>
+              </div>
+
+              <p className="text-zinc-300 text-xs sm:text-sm leading-relaxed line-clamp-3 font-normal drop-shadow">
+                {currentMovie.synopsis}
+              </p>
+
+              <div className="flex items-center justify-between pt-2 border-t border-white/10">
+                <span className="text-xs text-rose-400 font-semibold flex items-center gap-1.5">
+                  <Heart className="w-4 h-4 fill-rose-500 text-rose-500" />
+                  {currentMovie.likes} {currentMovie.likes === 1 ? 'like' : 'likes'}
+                </span>
+                <span className="text-[11px] text-zinc-400">
+                  Deslizá a la derecha para dar Like
+                </span>
+              </div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Swipe Action Buttons */}
-      <div className="flex items-center justify-center gap-6 mt-6">
+      {/* Swipe Control Buttons */}
+      <div className="flex items-center justify-center gap-8 mt-5">
+        {/* Pass Button */}
         <button
+          id="btn-swipe-pass"
           onClick={() => triggerSwipe('left')}
-          className="w-14 h-14 rounded-full bg-gray-900 border border-gray-800 text-gray-400 hover:text-rose-400 hover:border-rose-500/50 hover:bg-rose-500/10 flex items-center justify-center transition-all shadow-lg active:scale-90"
+          className="group w-14 h-14 rounded-full bg-zinc-900/90 border border-zinc-800 text-zinc-400 hover:text-rose-400 hover:border-rose-500/50 hover:bg-rose-500/10 flex items-center justify-center transition-all duration-200 shadow-lg hover:shadow-rose-950/30 active:scale-90 cursor-pointer"
           title="Descartar (Swipe Izquierda)"
         >
-          <X className="w-6 h-6 stroke-[2.5]" />
+          <X className="w-6 h-6 stroke-[2.5] transition-transform duration-200 group-hover:scale-110" />
         </button>
 
+        {/* Like Button */}
         <button
+          id="btn-swipe-like"
           onClick={() => triggerSwipe('right')}
-          className="w-16 h-16 rounded-full bg-rose-600 text-white flex items-center justify-center transition-all shadow-xl hover:bg-rose-500 active:scale-90 shadow-rose-600/30"
-          title="Me gusta (Swipe Derecha)"
+          className="group w-16 h-16 rounded-full bg-gradient-to-tr from-rose-600 to-pink-500 text-white flex items-center justify-center transition-all duration-200 shadow-xl shadow-rose-600/40 hover:from-rose-500 hover:to-pink-400 active:scale-90 cursor-pointer"
+          title="Dar Like / Match (Swipe Derecha)"
         >
-          <Heart className="w-8 h-8 fill-white stroke-none" />
+          <Heart className="w-8 h-8 fill-white stroke-none transition-transform duration-200 group-hover:scale-125" />
         </button>
       </div>
     </div>
   )
 }
+
